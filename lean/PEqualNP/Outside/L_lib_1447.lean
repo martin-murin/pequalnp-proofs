@@ -556,21 +556,21 @@ end
 end PEqualNP.Outside.L_lib_1447
 
 theorem PEqualNP.Outside.L_lib_1447 :
-letI : ∀ Q : Prop, Decidable Q := Classical.propDecidable
-∀ (n k a f : Nat) (R : Fin n → Fin n → Prop),
-  (∀ i, R i i) → (∀ i j h, R i j → R j h → R i h) → (∀ i j, R i j → R j i → i = j) →
-  let ideal := fun (A : Finset (Fin n)) => ∀ i j, j ∈ A → R i j → i ∈ A
-  ∀ (g : Finset (Fin n) → Finset (Fin k)) (h : Finset (Fin k) → Finset (Fin n)),
-    (∀ A B, ideal A → ideal B → A ⊆ B → g A ⊆ g B) →
-    (∀ A, ideal A → ∀ Y, (g A \ Y).card ≤ a → (Y \ g A).card ≤ f → h Y = A) →
-    let t := a+f+1
-    let active := (g Finset.univ \ g ∅).card
-    let d := active-n*t
-    let copies := fun (i : Fin n) => Finset.univ.filter (fun v : Fin k => ∀ A, ideal A → (v ∈ g A ↔ i ∈ A))
-    n*t ≤ active ∧ (∀ i j, i ≠ j → Disjoint (copies i) (copies j)) ∧
-    (∀ i, let L := (Finset.univ.filter (fun j : Fin n => ¬ R i j ∧ ¬ R j i)).card
-          t ≤ (copies i).card + (if L=0 then 0 else max 1 (L-1))*d) ∧
-    (k=n*t → (∀ i, (copies i).card=t) ∧ ∀ v, ∃! i, v ∈ copies i) := by
+    letI : ∀ Q : Prop, Decidable Q := Classical.propDecidable
+    ∀ (n k a f : Nat) (R : Fin n → Fin n → Prop),
+      (∀ i, R i i) → (∀ i j h, R i j → R j h → R i h) → (∀ i j, R i j → R j i → i = j) →
+      let ideal := fun (A : Finset (Fin n)) => ∀ i j, j ∈ A → R i j → i ∈ A
+      ∀ (g : Finset (Fin n) → Finset (Fin k)) (h : Finset (Fin k) → Finset (Fin n)),
+        (∀ A B, ideal A → ideal B → A ⊆ B → g A ⊆ g B) →
+        (∀ A, ideal A → ∀ Y, (g A \ Y).card ≤ a → (Y \ g A).card ≤ f → h Y = A) →
+        let t := a+f+1
+        let active := (g Finset.univ \ g ∅).card
+        let d := active-n*t
+        let copies := fun (i : Fin n) => Finset.univ.filter (fun v : Fin k => ∀ A, ideal A → (v ∈ g A ↔ i ∈ A))
+        n*t ≤ active ∧ (∀ i j, i ≠ j → Disjoint (copies i) (copies j)) ∧
+        (∀ i, let L := (Finset.univ.filter (fun j : Fin n => ¬ R i j ∧ ¬ R j i)).card
+              t ≤ (copies i).card + (if L=0 then 0 else max 1 (L-1))*d) ∧
+        (k=n*t → (∀ i, (copies i).card=t) ∧ ∀ v, ∃! i, v ∈ copies i) := by
   intro n k a f R hrefl htr has ideal g h hg hh t active d copies
   have htot : n * t ≤ active :=
     @PEqualNP.Outside.L_lib_1447.total n k (fun x y => Classical.propDecidable (x = y))
