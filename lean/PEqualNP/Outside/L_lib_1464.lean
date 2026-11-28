@@ -411,41 +411,41 @@ end
 end PEqualNP.Outside.L_lib_1464
 
 theorem PEqualNP.Outside.L_lib_1464 :
-letI : ∀ Q : Prop, Decidable Q := Classical.propDecidable
-let valid := fun (k : Nat) (D : PEqualNP.CircuitLowerBounds.Circuit) => PEqualNP.MetaComplexity.FanInTwo D ∧
-  PEqualNP.MetaComplexity.NestedCover.ReadsBack (k+2) D ∧ D.output < k+2+D.size
-let run := fun {k : Nat} (D : PEqualNP.CircuitLowerBounds.Circuit) (Y : Finset (Fin k)) =>
-  ((D.wires (List.ofFn (fun j : Fin k => decide (j ∈ Y)) ++ [false,true])).getD D.output false)
-let delay := fun (k c e : Nat) (D : PEqualNP.CircuitLowerBounds.Circuit) =>
-  let times := D.gates.foldl (fun (ts : List Nat) g =>
-    let mx := g.inputs.foldl (fun v j => max v (ts.getD j 0)) 0
-    ts ++ [if g.op=PEqualNP.CircuitLowerBounds.GateOp.not then ((g.inputs.head?.map (fun j => ts.getD j 0)).getD 0)
-      else mx+(if g.op=PEqualNP.CircuitLowerBounds.GateOp.and then c else e)]) (List.replicate (k+2) 0)
-  times.getD D.output 0
-let occ := fun {k : Nat} (J : Finset (Fin k)) (D : PEqualNP.CircuitLowerBounds.Circuit) =>
-  let xs := List.ofFn (fun j : Fin k => ((if j ∈ J then 1 else 0, 0) : Nat × Nat)) ++ [(0,0),(0,0)]
-  let ws := D.gates.foldl (fun (zs : List (Nat × Nat)) g =>
-    let ab := g.inputs.foldl (fun (acc : Nat × Nat) j =>
-      let z := zs.getD j (0,0)
-      (acc.1+z.1,acc.2+z.2)) (0,0)
-    let h := (g.inputs.head?.map (fun j => zs.getD j (0,0))).getD (0,0)
-    zs ++ [if g.op=PEqualNP.CircuitLowerBounds.GateOp.not then (h.2,h.1) else ab]) xs
-  ws.getD D.output (0,0)
-∀ (n k : Nat) (sample : Finset (Fin n) → Prop) (fault : Fin n → Finset (Fin k) → Finset (Fin k) → Prop),
-  let pref := fun (j : Nat) => Finset.univ.filter (fun i : Fin n => i.val<j)
-  (∀ j ≤ n, sample (pref j)) →
-  (∀ i L G L' G', fault i L G → L' ⊆ L → G' ⊆ G → fault i L' G') →
-  ∀ (g : Finset (Fin n) → Finset (Fin k)) (D : Fin n → PEqualNP.CircuitLowerBounds.Circuit),
-    (∀ A B, sample A → sample B → A ⊆ B → g A ⊆ g B) → (∀ i, valid k (D i)) →
-    (∀ A, sample A → ∀ Y i, fault i (g A \ Y) (Y \ g A) → run (D i) Y=decide (i ∈ A)) →
-    let W := fun (i : Fin n) => g (pref (i.val+1)) \ g (pref i.val)
-    let copy := fun (A : Finset (Fin n)) => A.biUnion W
-    (∀ i j, i≠j → Disjoint (W i) (W j)) ∧
-    ∃ E : Fin n → PEqualNP.CircuitLowerBounds.Circuit, (∀ i, valid k (E i) ∧
-      ((E i).gates.map (fun h => (h.op,h.inputs.length)))=((D i).gates.map (fun h => (h.op,h.inputs.length))) ∧
-      (∀ c e, delay k c e (E i)=delay k c e (D i)) ∧ (∀ J, occ J (E i)=occ (J ∩ W i) (D i)) ∧
-      ∀ Y, run (E i) Y=run (D i) (g (pref i.val) ∪ (Y ∩ W i))) ∧
-      ∀ A Y i, fault i (copy A \ Y) (Y \ copy A) → run (E i) Y=decide (i ∈ A) := by
+    letI : ∀ Q : Prop, Decidable Q := Classical.propDecidable
+    let valid := fun (k : Nat) (D : PEqualNP.CircuitLowerBounds.Circuit) => PEqualNP.MetaComplexity.FanInTwo D ∧
+      PEqualNP.MetaComplexity.NestedCover.ReadsBack (k+2) D ∧ D.output < k+2+D.size
+    let run := fun {k : Nat} (D : PEqualNP.CircuitLowerBounds.Circuit) (Y : Finset (Fin k)) =>
+      ((D.wires (List.ofFn (fun j : Fin k => decide (j ∈ Y)) ++ [false,true])).getD D.output false)
+    let delay := fun (k c e : Nat) (D : PEqualNP.CircuitLowerBounds.Circuit) =>
+      let times := D.gates.foldl (fun (ts : List Nat) g =>
+        let mx := g.inputs.foldl (fun v j => max v (ts.getD j 0)) 0
+        ts ++ [if g.op=PEqualNP.CircuitLowerBounds.GateOp.not then ((g.inputs.head?.map (fun j => ts.getD j 0)).getD 0)
+          else mx+(if g.op=PEqualNP.CircuitLowerBounds.GateOp.and then c else e)]) (List.replicate (k+2) 0)
+      times.getD D.output 0
+    let occ := fun {k : Nat} (J : Finset (Fin k)) (D : PEqualNP.CircuitLowerBounds.Circuit) =>
+      let xs := List.ofFn (fun j : Fin k => ((if j ∈ J then 1 else 0, 0) : Nat × Nat)) ++ [(0,0),(0,0)]
+      let ws := D.gates.foldl (fun (zs : List (Nat × Nat)) g =>
+        let ab := g.inputs.foldl (fun (acc : Nat × Nat) j =>
+          let z := zs.getD j (0,0)
+          (acc.1+z.1,acc.2+z.2)) (0,0)
+        let h := (g.inputs.head?.map (fun j => zs.getD j (0,0))).getD (0,0)
+        zs ++ [if g.op=PEqualNP.CircuitLowerBounds.GateOp.not then (h.2,h.1) else ab]) xs
+      ws.getD D.output (0,0)
+    ∀ (n k : Nat) (sample : Finset (Fin n) → Prop) (fault : Fin n → Finset (Fin k) → Finset (Fin k) → Prop),
+      let pref := fun (j : Nat) => Finset.univ.filter (fun i : Fin n => i.val<j)
+      (∀ j ≤ n, sample (pref j)) →
+      (∀ i L G L' G', fault i L G → L' ⊆ L → G' ⊆ G → fault i L' G') →
+      ∀ (g : Finset (Fin n) → Finset (Fin k)) (D : Fin n → PEqualNP.CircuitLowerBounds.Circuit),
+        (∀ A B, sample A → sample B → A ⊆ B → g A ⊆ g B) → (∀ i, valid k (D i)) →
+        (∀ A, sample A → ∀ Y i, fault i (g A \ Y) (Y \ g A) → run (D i) Y=decide (i ∈ A)) →
+        let W := fun (i : Fin n) => g (pref (i.val+1)) \ g (pref i.val)
+        let copy := fun (A : Finset (Fin n)) => A.biUnion W
+        (∀ i j, i≠j → Disjoint (W i) (W j)) ∧
+        ∃ E : Fin n → PEqualNP.CircuitLowerBounds.Circuit, (∀ i, valid k (E i) ∧
+          ((E i).gates.map (fun h => (h.op,h.inputs.length)))=((D i).gates.map (fun h => (h.op,h.inputs.length))) ∧
+          (∀ c e, delay k c e (E i)=delay k c e (D i)) ∧ (∀ J, occ J (E i)=occ (J ∩ W i) (D i)) ∧
+          ∀ Y, run (E i) Y=run (D i) (g (pref i.val) ∪ (Y ∩ W i))) ∧
+          ∀ A Y i, fault i (copy A \ Y) (Y \ copy A) → run (E i) Y=decide (i ∈ A) := by
   intro valid run delay occ n k sample fault pref hpref hher g D hmono hvalid hrec W copy
   let instK : DecidableEq (Fin k) := fun a b => Classical.propDecidable (a = b)
   -- the chain of sampled sets
