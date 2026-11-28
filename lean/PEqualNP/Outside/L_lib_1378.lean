@@ -5,14 +5,14 @@ import PEqualNP.Defs
 -- n - 1 gates other than NOT has a wire changing at every step and one tap per colour changing exactly at
 -- the steps of that colour; for the doubled odd cycle the obstruction holds and 3d - 1 such gates suffice.
 --
--- First part. Induction over the gate list, last gate removed, with a labelling of the steps by classes:
--- (W) every wire changes only at steps of one class, (N) there are at least n minus (gates other than NOT)
--- classes, (S) IF that count is exact and every class is the whole change set of a wire THEN change sets
+-- First part. Induction over the gate list, last gate removed, with a labelling of the steps by groups:
+-- (W) every wire changes only at steps of one group, (N) there are at least n minus (gates other than NOT)
+-- groups, (S) IF that count is exact and every group is the whole change set of a wire THEN change sets
 -- are nested or disjoint, nested ones have a fixed side, and a change set with two or more steps is the
 -- change set of an AND or OR of two wires with disjoint nonempty change sets. A NOT, a constant and a copy
--- keep the labelling; an AND or OR of wires in different classes joins the two classes. At the end the
+-- keep the labelling; an AND or OR of wires in different groups joins the two groups. At the end the
 -- wire changing everywhere makes the premise of (S) true. So that wire has the change set of g = a AND b
--- (or OR) with the change sets A of a and B of b disjoint and covering all steps. A colour class is the
+-- (or OR) with the change sets A of a and B of b disjoint and covering all steps. A colour group is the
 -- change set of its tap, so by nesting it lies inside A or inside B. The colours with a step in A form a
 -- nonempty set that is not everything, so for either parity the obstruction gives adjacent steps i, i + 1
 -- with exactly one in A. The gate g alternates, so it takes its forcing value (true for AND, false for OR)
@@ -197,7 +197,7 @@ def Str {n : ℕ} (F : ℕ → Fin (n + 1) → Bool) (K : ℕ) : Prop :=
   (∀ u < K, ∀ v < K, chg (F u) ⊆ chg (F v) → Pol (F u) (F v)) ∧
   (∀ u < K, 2 ≤ (chg (F u)).card → Split F K u)
 
-/-- The steps of one class. -/
+/-- The steps of one group. -/
 def blk {n : ℕ} (cls : Fin n → ℕ) (c : ℕ) : Finset (Fin n) := Finset.univ.filter fun j => cls j = c
 
 theorem mem_blk {n : ℕ} (cls : Fin n → ℕ) (c : ℕ) (j : Fin n) : j ∈ blk cls c ↔ cls j = c := by
@@ -339,7 +339,7 @@ theorem Inv.bin {n : ℕ} {F : ℕ → Fin (n + 1) → Bool} {K P a b : ℕ} (ha
   have hsub : chg (F K) ⊆ chg (F a) ∪ chg (F b) := bin_sub hop
   obtain ⟨cls, hW, hN, hS⟩ := hI
   by_cases hm : ∀ x ∈ chg (F a), ∀ y ∈ chg (F b), cls x = cls y
-  · -- the two wires change in one class: nothing is joined
+  · -- the two wires change in one group: nothing is joined
     refine ⟨cls, ?_, by omega, fun hp => absurd hp.1 (by omega)⟩
     intro u hu i hi j hj
     rcases Nat.lt_succ_iff_lt_or_eq.1 hu with hu | hu
@@ -351,7 +351,7 @@ theorem Inv.bin {n : ℕ} {F : ℕ → Fin (n + 1) → Bool} {K P a b : ℕ} (ha
       · exact hm i hi j hj
       · exact (hm j hj i hi).symm
       · exact hW b hb i hi j hj
-  · -- two classes are joined
+  · -- two groups are joined
     simp only [not_forall] at hm
     obtain ⟨x, hx, y, hy, hxy⟩ := hm
     obtain ⟨cls', hcls'⟩ : ∃ cls' : Fin n → ℕ,
@@ -393,7 +393,7 @@ theorem Inv.bin {n : ℕ} {F : ℕ → Fin (n + 1) → Bool} {K P a b : ℕ} (ha
     have hcardeq : n = (Finset.univ.image cls).card + P := by omega
     have hx' : cls' x = cls x := by rw [hcls']; simp
     have hy' : cls' y = cls x := by rw [hcls']; simp
-    -- the joined class can only be the change set of the new word
+    -- the joined group can only be the change set of the new word
     obtain ⟨hxK, hyK, hKe⟩ : x ∈ chg (F K) ∧ y ∈ chg (F K) ∧ chg (F K) = blk cls' (cls x) := by
       obtain ⟨u, hu, hue⟩ := hfull x
       rw [hx'] at hue
@@ -1301,27 +1301,27 @@ theorem fit_circ (D : ℕ) (hD : 2 ≤ D) (color : Fin (2 * D) → Fin D)
 end PEqualNP.Outside.L_lib_1378
 
 theorem PEqualNP.Outside.L_lib_1378 :
-let obstruction := fun (n d : Nat) (color : Fin n → Fin d) =>
-  ∀ (U : Finset (Fin d)) (p : Fin 2), U.Nonempty → U ≠ Finset.univ →
-    ∃ i j : Fin n, j.val = i.val+1 ∧ i.val % 2 = p.val ∧
-      ¬ (color i ∈ U ↔ color j ∈ U)
-let fit := fun (n d : Nat) (color : Fin n → Fin d) (p b : Nat) =>
-  ∃ (C : PEqualNP.CircuitLowerBounds.Circuit) (root : Nat) (tap : Fin d → Nat),
-    PEqualNP.MetaComplexity.FanInTwo C ∧ PEqualNP.MetaComplexity.NestedCover.ReadsBack (n+2) C ∧
-    root < n+2+C.size ∧ (∀ j, tap j < n+2+C.size) ∧
-    C.size - PEqualNP.NotBracket.notCount C ≤ p ∧ PEqualNP.NotBracket.notCount C ≤ b ∧
-    let flip := fun (w : Nat) (i : Fin n) =>
-      let atLevel := fun (t : Nat) => (C.wires
-        (List.ofFn (fun k : Fin n => decide (k.val < t)) ++ [false,true])).getD w false
-      atLevel i.val ≠ atLevel (i.val+1)
-    (∀ i, flip root i) ∧ ∀ j i, flip (tap j) i ↔ color i = j
-(∀ (n d : Nat) (color : Fin n → Fin d), 2 ≤ d → Function.Surjective color →
-  obstruction n d color → ∀ b, ¬ fit n d color (n-1) b) ∧
-∀ h : Nat, 0 < h →
-  let d := 2*h+1
-  ∀ color : Fin (2*d) → Fin d, (∀ i, (color i).val = i.val % d) →
-    obstruction (2*d) d color ∧ (∀ b, ¬ fit (2*d) d color (2*d-1) b) ∧
-    fit (2*d) d color (3*d-1) (2*d) := by
+    let obstruction := fun (n d : Nat) (color : Fin n → Fin d) =>
+      ∀ (U : Finset (Fin d)) (p : Fin 2), U.Nonempty → U ≠ Finset.univ →
+        ∃ i j : Fin n, j.val = i.val+1 ∧ i.val % 2 = p.val ∧
+          ¬ (color i ∈ U ↔ color j ∈ U)
+    let fit := fun (n d : Nat) (color : Fin n → Fin d) (p b : Nat) =>
+      ∃ (C : PEqualNP.CircuitLowerBounds.Circuit) (root : Nat) (tap : Fin d → Nat),
+        PEqualNP.MetaComplexity.FanInTwo C ∧ PEqualNP.MetaComplexity.NestedCover.ReadsBack (n+2) C ∧
+        root < n+2+C.size ∧ (∀ j, tap j < n+2+C.size) ∧
+        C.size - PEqualNP.NotBracket.notCount C ≤ p ∧ PEqualNP.NotBracket.notCount C ≤ b ∧
+        let flip := fun (w : Nat) (i : Fin n) =>
+          let atLevel := fun (t : Nat) => (C.wires
+            (List.ofFn (fun k : Fin n => decide (k.val < t)) ++ [false,true])).getD w false
+          atLevel i.val ≠ atLevel (i.val+1)
+        (∀ i, flip root i) ∧ ∀ j i, flip (tap j) i ↔ color i = j
+    (∀ (n d : Nat) (color : Fin n → Fin d), 2 ≤ d → Function.Surjective color →
+      obstruction n d color → ∀ b, ¬ fit n d color (n-1) b) ∧
+    ∀ h : Nat, 0 < h →
+      let d := 2*h+1
+      ∀ color : Fin (2*d) → Fin d, (∀ i, (color i).val = i.val % d) →
+        obstruction (2*d) d color ∧ (∀ b, ¬ fit (2*d) d color (2*d-1) b) ∧
+        fit (2*d) d color (3*d-1) (2*d) := by
   intro obstruction fit
   have hA : ∀ (n d : Nat) (color : Fin n → Fin d), 2 ≤ d → Function.Surjective color →
       obstruction n d color → ∀ b, ¬ fit n d color (n-1) b := by
